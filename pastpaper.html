@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyHub — Past Papers</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1923;--navy:#1a2b4a;--blue:#2563eb;--sky:#3b82f6;--accent:#f59e0b;--soft:#f0f4ff;--card:#ffffff;--border:#e2e8f0;--muted:#64748b;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--soft);color:var(--ink);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+.sh-nav{background:var(--navy);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.25)}
+.logo{font-family:'Playfair Display',serif;color:white;font-size:1.4rem;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-dot{width:10px;height:10px;background:var(--accent);border-radius:50%}
+.nav-links{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.nav-links a{color:rgba(255,255,255,.75);text-decoration:none;font-size:.9rem;font-weight:500;padding:8px 14px;border-radius:8px;transition:.2s;display:block}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.12);color:white}
+.nav-links a.active{background:var(--blue)}
+
+/* CSS-only burger */
+.burger-check{display:none}
+.burger-label{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px}
+.burger-label span{width:24px;height:2px;background:white;border-radius:2px;display:block}
+.mobile-menu{display:none;flex-direction:column;background:var(--navy);padding:12px 24px 20px;gap:4px}
+.mobile-menu a{color:rgba(255,255,255,.8);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:.95rem;font-weight:500;display:block}
+.mobile-menu a:hover,.mobile-menu a.active{background:var(--blue);color:white}
+.burger-check:checked ~ .mobile-menu{display:flex}
+
+/* PAGE HEADER */
+.page-header{background:linear-gradient(135deg,var(--navy),#263a5e);padding:50px 32px;text-align:center}
+.page-header h1{font-family:'Playfair Display',serif;color:white;font-size:2.2rem;margin-bottom:10px}
+.page-header p{color:rgba(255,255,255,.65)}
+.breadcrumb{font-size:.83rem;color:rgba(255,255,255,.5);margin-top:12px}
+.breadcrumb a{color:rgba(255,255,255,.6);text-decoration:none}
+.breadcrumb a:hover{color:white}
+
+.content{max-width:860px;margin:0 auto;padding:40px 24px}
+
+/* Filter bar */
+.filter-bar{background:var(--card);border-radius:12px;padding:18px 22px;border:1px solid var(--border);display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:28px}
+.filter-bar label{font-size:.85rem;font-weight:600;color:var(--muted)}
+.filter-bar select{padding:8px 14px;border:1px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:.9rem;cursor:pointer;outline:none}
+.filter-bar select:focus{border-color:var(--blue)}
+
+/* Subject section */
+.subject-section{margin-bottom:32px}
+.subject-section h3{font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.subject-section h3::after{content:'';flex:1;height:2px;background:linear-gradient(to right,var(--blue),transparent);border-radius:2px}
+.papers-grid{display:grid;gap:10px;margin-top:14px}
+.paper-row{background:var(--card);border-radius:12px;border:1px solid var(--border);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:.2s;flex-wrap:wrap}
+.paper-row:hover{border-color:var(--sky);box-shadow:0 4px 16px rgba(0,0,0,.07)}
+.paper-info{display:flex;align-items:center;gap:14px}
+.paper-icon{width:40px;height:40px;background:#dbeafe;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.paper-name{font-weight:600;font-size:.95rem;color:var(--navy)}
+.paper-meta{font-size:.8rem;color:var(--muted);margin-top:2px}
+.paper-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:8px 16px;border-radius:8px;font-size:.85rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.btn-blue{background:var(--blue);color:white}
+.btn-blue:hover{background:#1d4ed8;transform:translateY(-1px);box-shadow:0 4px 12px rgba(37,99,235,.3);color:white}
+.btn-ghost{background:transparent;color:var(--blue);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--blue);color:var(--blue)}
+
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:600;margin-left:8px}
+.badge-new{background:#dcfce7;color:#166534}
+.badge-pop{background:#fef3c7;color:#92400e}
+
+/* Footer */
+.sh-footer{background:var(--navy);color:rgba(255,255,255,.6);text-align:center;padding:28px 32px;font-size:.85rem;margin-top:40px}
+.sh-footer a{color:rgba(255,255,255,.7);text-decoration:none;margin:0 10px}
+.sh-footer a:hover{color:white}
+
+@media(max-width:640px){
+  .nav-links{display:none}
+  .burger-label{display:flex}
+  .paper-row{flex-direction:column;align-items:flex-start}
+  .content{padding:28px 16px}
+}
+</style>
+</head>
+<body>
+
+<input type="checkbox" id="burgerCheck" class="burger-check">
+
+<nav class="sh-nav">
+  <a href="homepage.html" class="logo"><span class="logo-dot"></span>StudyHub</a>
+  <ul class="nav-links">
+    <li><a href="homepage.html">Home</a></li>
+    <li><a href="studymaterials.html">Materials</a></li>
+    <li><a href="pastpaper.html" class="active">Past Papers</a></li>
+    <li><a href="productivitypage.html">Tips</a></li>
+    <li><a href="contactpage.html">Contact</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <label for="burgerCheck" class="burger-label"><span></span><span></span><span></span></label>
+</nav>
+<div class="mobile-menu">
+  <a href="homepage.html">Home</a>
+  <a href="studymaterials.html">Materials</a>
+  <a href="pastpaper.html" class="active">Past Papers</a>
+  <a href="productivitypage.html">Tips</a>
+  <a href="contactpage.html">Contact</a>
+  <a href="about.html">About</a>
+</div>
+
+<div class="page-header">
+  <h1>📄 Past Papers</h1>
+  <p>Download and practice past exam papers</p>
+  <div class="breadcrumb"><a href="homepage.html">Home</a> › Past Papers</div>
+</div>
+
+<div class="content">
+
+  <div class="filter-bar">
+    <label>Filter:</label>
+    <select>
+      <option value="">All Subjects</option>
+      <option>Subject A — Data Science</option>
+      <option>Subject B — Python</option>
+      <option>Subject C — Statistics</option>
+    </select>
+    <select>
+      <option value="">All Years</option>
+      <option>2024</option>
+      <option>2022</option>
+      <option>2021</option>
+      <option>2020</option>
+      <option>2019</option>
+      <option>2018</option>
+    </select>
+  </div>
+
+  <div class="subject-section">
+    <h3>Subject A — Data Science Fundamentals</h3>
+    <div class="papers-grid">
+      <div class="paper-row">
+        <div class="paper-info">
+          <div class="paper-icon">📄</div>
+          <div>
+            <div class="paper-name">2024 Exam Paper <span class="badge badge-new">New</span></div>
+            <div class="paper-meta">Subject A · 3 hrs · 100 marks</div>
+          </div>
+        </div>
+        <div class="paper-actions">
+          <a href="#" class="btn btn-ghost">👁 Preview</a>
+          <a href="#" class="btn btn-blue">⬇ Download</a>
+        </div>
+      </div>
+      <div class="paper-row">
+        <div class="paper-info">
+          <div class="paper-icon">📄</div>
+          <div>
+            <div class="paper-name">2020 Exam Paper <span class="badge badge-pop">Popular</span></div>
+            <div class="paper-meta">Subject A · 3 hrs · 100 marks</div>
+          </div>
+        </div>
+        <div class="paper-actions">
+          <a href="#" class="btn btn-ghost">👁 Preview</a>
+          <a href="#" class="btn btn-blue">⬇ Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subject-section">
+    <h3>Subject B — Python Programming</h3>
+    <div class="papers-grid">
+      <div class="paper-row">
+        <div class="paper-info">
+          <div class="paper-icon">📄</div>
+          <div>
+            <div class="paper-name">2022 Exam Paper</div>
+            <div class="paper-meta">Subject B · 2.5 hrs · 80 marks</div>
+          </div>
+        </div>
+        <div class="paper-actions">
+          <a href="#" class="btn btn-ghost">👁 Preview</a>
+          <a href="#" class="btn btn-blue">⬇ Download</a>
+        </div>
+      </div>
+      <div class="paper-row">
+        <div class="paper-info">
+          <div class="paper-icon">📄</div>
+          <div>
+            <div class="paper-name">2018 Exam Paper</div>
+            <div class="paper-meta">Subject B · 2.5 hrs · 80 marks</div>
+          </div>
+        </div>
+        <div class="paper-actions">
+          <a href="#" class="btn btn-ghost">👁 Preview</a>
+          <a href="#" class="btn btn-blue">⬇ Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="subject-section">
+    <h3>Subject C — Statistics & Probability</h3>
+    <div class="papers-grid">
+      <div class="paper-row">
+        <div class="paper-info">
+          <div class="paper-icon">📄</div>
+          <div>
+            <div class="paper-name">2021 Exam Paper</div>
+            <div class="paper-meta">Subject C · 3 hrs · 100 marks</div>
+          </div>
+        </div>
+        <div class="paper-actions">
+          <a href="#" class="btn btn-ghost">👁 Preview</a>
+          <a href="#" class="btn btn-blue">⬇ Download</a>
+        </div>
+      </div>
+      <div class="paper-row">
+        <div class="paper-info">
+          <div class="paper-icon">📄</div>
+          <div>
+            <div class="paper-name">2019 Exam Paper <span class="badge badge-pop">Popular</span></div>
+            <div class="paper-meta">Subject C · 3 hrs · 100 marks</div>
+          </div>
+        </div>
+        <div class="paper-actions">
+          <a href="#" class="btn btn-ghost">👁 Preview</a>
+          <a href="#" class="btn btn-blue">⬇ Download</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="sh-footer">
+  <div style="margin-bottom:10px;"><a href="homepage.html">Back to Home</a><a href="contactpage.html">Contact Support</a></div>
+  © 2025 StudyHub — Pema Dorji
+</footer>
+
+</body>
+</html>

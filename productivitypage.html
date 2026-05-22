@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyHub — Productivity Tips</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1923;--navy:#1a2b4a;--blue:#2563eb;--sky:#3b82f6;--accent:#f59e0b;--soft:#f0f4ff;--card:#ffffff;--border:#e2e8f0;--muted:#64748b;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--soft);color:var(--ink);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* NAV */
+.sh-nav{background:var(--navy);padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,.25)}
+.logo{font-family:'Playfair Display',serif;color:white;font-size:1.4rem;letter-spacing:-.5px;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-dot{width:10px;height:10px;background:var(--accent);border-radius:50%}
+.nav-links{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+.nav-links a{color:rgba(255,255,255,.75);text-decoration:none;font-size:.9rem;font-weight:500;padding:8px 14px;border-radius:8px;transition:.2s;display:block}
+.nav-links a:hover,.nav-links a.active{background:rgba(255,255,255,.12);color:white}
+.nav-links a.active{background:var(--blue)}
+
+.burger-check{display:none}
+.burger-label{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px}
+.burger-label span{width:24px;height:2px;background:white;border-radius:2px;display:block}
+.mobile-menu{display:none;flex-direction:column;background:var(--navy);padding:12px 24px 20px;gap:4px}
+.mobile-menu a{color:rgba(255,255,255,.8);text-decoration:none;padding:10px 12px;border-radius:8px;font-size:.95rem;font-weight:500;display:block}
+.mobile-menu a:hover,.mobile-menu a.active{background:var(--blue);color:white}
+.burger-check:checked ~ .mobile-menu{display:flex}
+
+/* PAGE HEADER */
+.page-header{background:linear-gradient(135deg,var(--navy),#263a5e);padding:50px 32px;text-align:center}
+.page-header h1{font-family:'Playfair Display',serif;color:white;font-size:2.2rem;margin-bottom:10px}
+.page-header p{color:rgba(255,255,255,.65)}
+.search-wrap{max-width:440px;margin:24px auto 0;display:flex}
+.search-wrap input{flex:1;padding:12px 18px;border:none;border-radius:10px 0 0 10px;font-family:'DM Sans',sans-serif;font-size:.95rem;outline:none}
+.search-wrap a{background:var(--accent);color:white;border:none;padding:0 20px;border-radius:0 10px 10px 0;font-weight:600;font-size:.9rem;display:flex;align-items:center}
+.search-wrap a:hover{background:#d97706;color:white}
+
+/* LAYOUT */
+.layout{max-width:1000px;margin:40px auto;padding:0 24px;display:grid;grid-template-columns:1fr 280px;gap:28px}
+
+/* TIP CARDS — using <details> for CSS-only accordion */
+details.tip-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);margin-bottom:20px;overflow:hidden;transition:.25s}
+details.tip-card:hover{box-shadow:0 8px 24px rgba(0,0,0,.08);border-color:var(--sky)}
+details.tip-card > summary{list-style:none;cursor:pointer}
+details.tip-card > summary::-webkit-details-marker{display:none}
+
+.tip-header{display:flex;align-items:center;justify-content:space-between;padding:22px 24px;gap:12px}
+.tip-header-left{display:flex;align-items:center;gap:14px}
+.tip-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.25rem;flex-shrink:0}
+.ic-blue{background:#dbeafe}
+.ic-green{background:#d1fae5}
+.ic-amber{background:#fef3c7}
+.tip-section-title{font-size:1rem;font-weight:700;color:var(--navy)}
+.tip-subtitle{font-size:.82rem;color:var(--muted);margin-top:2px}
+.chevron{font-size:.9rem;color:var(--muted);transition:transform .25s;display:inline-block}
+details[open] .chevron{transform:rotate(180deg)}
+
+.tip-body{padding:0 24px 22px;border-top:1px solid var(--border)}
+.tip-body ul{padding:16px 0 0 4px;list-style:none;display:flex;flex-direction:column;gap:12px}
+.tip-body li{display:flex;align-items:flex-start;gap:12px;font-size:.92rem;line-height:1.6}
+.tip-body li::before{content:'✓';color:var(--blue);font-weight:700;margin-top:1px;flex-shrink:0}
+.read-more{margin-top:16px}
+.btn-ghost-tip{padding:9px 18px;border-radius:8px;font-size:.86rem;font-weight:600;transition:all .2s;display:inline-flex;align-items:center;gap:6px;background:transparent;color:var(--blue);border:1.5px solid var(--blue);text-decoration:none}
+.btn-ghost-tip:hover{background:#eff6ff;color:var(--blue)}
+
+/* SIDEBAR */
+.sidebar-card{background:var(--card);border-radius:var(--radius);border:1px solid var(--border);padding:22px;margin-bottom:20px}
+.sidebar-title{font-weight:700;font-size:.95rem;color:var(--navy);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+.sidebar-link{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9;text-decoration:none;color:var(--ink);font-size:.88rem;transition:.2s}
+.sidebar-link:last-child{border-bottom:none}
+.sidebar-link:hover{color:var(--blue)}
+.sidebar-link span{font-size:1rem}
+.planner-btn{width:100%;padding:12px;background:var(--accent);color:white;border:none;border-radius:10px;font-weight:600;font-family:'DM Sans',sans-serif;font-size:.9rem;transition:.2s;margin-top:10px;display:block;text-align:center;text-decoration:none}
+.planner-btn:hover{background:#d97706;color:white}
+
+/* FOOTER */
+.sh-footer{background:var(--navy);color:rgba(255,255,255,.6);text-align:center;padding:28px 32px;font-size:.85rem;margin-top:40px}
+.sh-footer a{color:rgba(255,255,255,.7);text-decoration:none;margin:0 10px}
+.sh-footer a:hover{color:white}
+
+@media(max-width:768px){.layout{grid-template-columns:1fr}}
+@media(max-width:640px){.nav-links{display:none}.burger-label{display:flex}}
+</style>
+</head>
+<body>
+
+<input type="checkbox" id="burgerCheck" class="burger-check">
+
+<nav class="sh-nav">
+  <a href="index.html" class="logo"><span class="logo-dot"></span>StudyHub</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="studymaterials.html">Materials</a></li>
+    <li><a href="pastpaper.html">Past Papers</a></li>
+    <li><a href="productivitypage.html" class="active">Tips</a></li>
+    <li><a href="contactpage.html">Contact</a></li>
+    <li><a href="about.html">About</a></li>
+  </ul>
+  <label for="burgerCheck" class="burger-label"><span></span><span></span><span></span></label>
+</nav>
+<div class="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="studymaterials.html">Materials</a>
+  <a href="pastpaper.html">Past Papers</a>
+  <a href="productivitypage.html" class="active">Tips</a>
+  <a href="contactpage.html">Contact</a>
+  <a href="about.html">About</a>
+</div>
+
+<div class="page-header">
+  <h1>⚡ Productivity Tips</h1>
+  <p>Improve your study habits effectively</p>
+  <div class="search-wrap">
+    <input type="text" placeholder="🔍 Search tips...">
+    <a href="#">Go</a>
+  </div>
+</div>
+
+<div class="layout">
+  <div>
+
+    <!-- Time Management -->
+    <details class="tip-card" open>
+      <summary>
+        <div class="tip-header">
+          <div class="tip-header-left">
+            <div class="tip-icon ic-blue">⏰</div>
+            <div>
+              <div class="tip-section-title">Section 1: Time Management</div>
+              <div class="tip-subtitle">3 tips · Essential for every student</div>
+            </div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+      </summary>
+      <div class="tip-body">
+        <ul>
+          <li>Use a daily schedule — block out study sessions in advance and treat them like appointments you can't miss.</li>
+          <li>Prioritize tasks using the Eisenhower Matrix: do urgent/important tasks first, delegate or drop the rest.</li>
+          <li>Avoid procrastination with the 2-minute rule — if something takes less than 2 minutes, do it right now.</li>
+        </ul>
+        <div class="read-more"><a href="#" class="btn-ghost-tip">Read Full Guide →</a></div>
+      </div>
+    </details>
+
+    <!-- Study Techniques -->
+    <details class="tip-card">
+      <summary>
+        <div class="tip-header">
+          <div class="tip-header-left">
+            <div class="tip-icon ic-green">🧠</div>
+            <div>
+              <div class="tip-section-title">Section 2: Study Techniques</div>
+              <div class="tip-subtitle">3 techniques · Research-backed methods</div>
+            </div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+      </summary>
+      <div class="tip-body">
+        <ul>
+          <li>Active recall — instead of re-reading, test yourself constantly. Use flashcards or close your notes and write what you remember.</li>
+          <li>Spaced repetition — review material at increasing intervals (1 day, 3 days, 1 week) to lock it into long-term memory.</li>
+          <li>Group study — teaching others is one of the best ways to learn. Explain concepts out loud to peers.</li>
+        </ul>
+        <div class="read-more"><a href="#" class="btn-ghost-tip">Read Full Guide →</a></div>
+      </div>
+    </details>
+
+    <!-- Exam Preparation -->
+    <details class="tip-card">
+      <summary>
+        <div class="tip-header">
+          <div class="tip-header-left">
+            <div class="tip-icon ic-amber">📋</div>
+            <div>
+              <div class="tip-section-title">Section 3: Exam Preparation</div>
+              <div class="tip-subtitle">3 strategies · Perform your best</div>
+            </div>
+          </div>
+          <span class="chevron">▼</span>
+        </div>
+      </summary>
+      <div class="tip-body">
+        <ul>
+          <li>Revise early — start at least 2 weeks before exams. Cramming leads to anxiety and shallow learning.</li>
+          <li>Practice past papers — timed practice under real conditions builds confidence and reveals weak areas.</li>
+          <li>Stay healthy — sleep 7–9 hours, eat well, and take regular breaks. Your brain consolidates memory during sleep.</li>
+        </ul>
+        <div class="read-more"><a href="#" class="btn-ghost-tip">Read Full Guide →</a></div>
+      </div>
+    </details>
+
+  </div>
+
+  <aside>
+    <div class="sidebar-card">
+      <div class="sidebar-title">🔥 Quick Access</div>
+      <a href="#" class="sidebar-link"><span>📰</span>Popular Articles</a>
+      <a href="pastpaper.html" class="sidebar-link"><span>📄</span>Past Papers</a>
+      <a href="studymaterials.html" class="sidebar-link"><span>📚</span>Study Materials</a>
+      <a href="contactpage.html" class="sidebar-link"><span>💬</span>Ask for Help</a>
+    </div>
+    <div class="sidebar-card">
+      <div class="sidebar-title">📅 Study Planner</div>
+      <p style="font-size:.85rem;color:var(--muted);margin-bottom:12px;">Download our free weekly planner to organize your study sessions.</p>
+      <a href="#" class="planner-btn">⬇ Download Planner</a>
+    </div>
+  </aside>
+</div>
+
+<footer class="sh-footer">
+  <div style="margin-bottom:10px;"><a href="index.html">Home</a><a href="contactpage.html">Contact</a><a href="#">Social Links</a></div>
+  © 2025 StudyHub — Pema Dorji
+</footer>
+
+</body>
+</html>
